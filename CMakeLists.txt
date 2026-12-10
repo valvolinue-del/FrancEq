@@ -121,3 +121,38 @@ if(FRANCEQ_BUILD_TESTS)
             juce::juce_recommended_config_flags
             juce::juce_recommended_warning_flags)
 endif()
+
+# Window-size test (FrancWindowSize.h): cmake -DFRANCEQ_BUILD_WINDOW_TEST=ON
+option(FRANCEQ_BUILD_WINDOW_TEST "Build the window size test" OFF)
+
+if(FRANCEQ_BUILD_WINDOW_TEST)
+    juce_add_console_app(FrancEqWindowTest PRODUCT_NAME "FrancEqWindowTest")
+    target_sources(FrancEqWindowTest
+        PRIVATE
+            tests/WindowSizeTest.cpp
+            Source/PluginProcessor.cpp
+            Source/PluginProcessor.h
+            Source/PluginEditor.cpp
+            Source/PluginEditor.h
+            Source/EqDisplay.cpp
+            Source/EqDisplay.h
+            Source/EqDesign.h
+            Source/Palette.h)
+    target_include_directories(FrancEqWindowTest PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/Source)
+    target_compile_features(FrancEqWindowTest PRIVATE cxx_std_20)
+    target_compile_definitions(FrancEqWindowTest
+        PRIVATE
+            JUCE_MODAL_LOOPS_PERMITTED=1
+            FWS_PROCESSOR=FrancEqAudioProcessor
+            JUCE_WEB_BROWSER=0
+            JUCE_USE_CURL=0
+            JUCE_VST3_CAN_REPLACE_VST2=0
+            JUCE_DISPLAY_SPLASH_SCREEN=0
+            JUCE_REPORT_APP_USAGE=0)
+    target_link_libraries(FrancEqWindowTest
+        PRIVATE
+            juce::juce_audio_utils
+            juce::juce_dsp
+            juce::juce_recommended_config_flags
+            juce::juce_recommended_warning_flags)
+endif()

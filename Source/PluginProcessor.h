@@ -1,5 +1,7 @@
 #pragma once
 
+#include "FrancWindowSize.h"
+
 #include "EqDesign.h"
 
 #include <array>
@@ -73,15 +75,32 @@ public:
     void getStateInformation (juce::MemoryBlock& destData) override;
     void setStateInformation (const void* data, int sizeInBytes) override;
 
-    static constexpr int defaultEditorWidth = 1120;
-    static constexpr int defaultEditorHeight = 700;
-    static constexpr int minEditorWidth = 640;
-    static constexpr int minEditorHeight = 400;
+    // The layout is drawn at this size and scaled. 1000 x 700 (10:7) instead of the old 1120 x 700 (16:10),
+    // so the window is less wide; the layout is relative, the graph and the knob rows just get narrower.
+    static constexpr int designEditorWidth = 1000;
+    static constexpr int designEditorHeight = 700;
+    static constexpr int defaultEditorWidth = 800;  // opens at 80 % of the design size (was 1120 x 700)
+    static constexpr int defaultEditorHeight = 560;
+    static constexpr int minEditorWidth = 600;  // 75 % of the default
+    static constexpr int minEditorHeight = 420;
     static constexpr int maxEditorWidth = 1800;
     static constexpr int maxEditorHeight = 1150;
 
-    int getEditorWidth() const noexcept { return editorWidth.load(); }
-    int getEditorHeight() const noexcept { return editorHeight.load(); }
+    // Window size (FrancWindowSize.h): default = "100 %", presets 75 / 100 / 125 %, fixed aspect ratio.
+    static franc::window::Spec windowSpec()
+    {
+        franc::window::Spec s;
+        s.baseW = defaultEditorWidth; s.baseH = defaultEditorHeight;
+        s.minW = minEditorWidth; s.minH = minEditorHeight;
+        s.maxW = maxEditorWidth; s.maxH = maxEditorHeight;
+        s.legacyDefaults = { { 1120, 700 } }; // sizes older versions saved without the user ever resizing
+        s.widthKey = "editorWidth"; s.heightKey = "editorHeight";
+        return s;
+    }
+    franc::window::WindowSizeModel windowSize { "FrancEq", windowSpec() };
+
+    int getEditorWidth() const noexcept { const auto s = windowSize.getProjectSize(); return s.valid() ? s.w : defaultEditorWidth; }
+    int getEditorHeight() const noexcept { const auto s = windowSize.getProjectSize(); return s.valid() ? s.h : defaultEditorHeight; }
     void setEditorSize (int width, int height);
 
     float getGainReductionDb() const noexcept
@@ -295,8 +314,6 @@ private:
     int maxBlock = 0;
     int latencySamples = 0;
     double currentSampleRate = 0.0;
-    std::atomic<int> editorWidth { defaultEditorWidth };
-    std::atomic<int> editorHeight { defaultEditorHeight };
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (FrancEqAudioProcessor)
 };

@@ -558,6 +558,7 @@ int renderSnapshot (const char* path, int width, int height)
 
 int main (int argc, char** argv)
 {
+    franc::window::detail::globalFileOverride() = juce::File::createTempFile (".settings"); // tests never touch the user's remembered window sizes
     const int result = runTests();
     const char* snapshot = nullptr;
     const char* gallery = nullptr;

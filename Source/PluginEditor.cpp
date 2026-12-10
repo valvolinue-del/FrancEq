@@ -444,13 +444,7 @@ FrancEqAudioProcessorEditor::FrancEqAudioProcessorEditor (FrancEqAudioProcessor&
     syncCharacterButtons();
     startTimerHz (30);
 
-    setResizable (true, true);
-    setResizeLimits (FrancEqAudioProcessor::minEditorWidth,
-                     FrancEqAudioProcessor::minEditorHeight,
-                     FrancEqAudioProcessor::maxEditorWidth,
-                     FrancEqAudioProcessor::maxEditorHeight);
-    setSize (processor.getEditorWidth(), processor.getEditorHeight());
-    editorReady = true;
+    windowSize.attach(); // size limits, fixed aspect, restore (project -> global -> default), grip, SIZE button
 }
 
 FrancEqAudioProcessorEditor::~FrancEqAudioProcessorEditor()
@@ -621,11 +615,6 @@ void FrancEqAudioProcessorEditor::resized()
 
     canvas.setTransform (juce::AffineTransform::scale (scale).translated (offsetX, offsetY));
     canvas.setBounds (0, 0, designWidth, designHeight);
-
-    // setResizeLimits can clamp a not-yet-sized editor to the minimum before the
-    // saved size is applied. Ignore that pass so it does not overwrite plugin state.
-    if (editorReady)
-        processor.setEditorSize (getWidth(), getHeight());
 }
 
 void FrancEqAudioProcessorEditor::layoutDesign()

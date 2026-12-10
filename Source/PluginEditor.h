@@ -165,10 +165,12 @@ private:
     juce::Rectangle<int> bandBounds;
     juce::Rectangle<int> compBounds;
     int selectedBand = 3;
-    bool editorReady = false;
 
-    static constexpr int designWidth = FrancEqAudioProcessor::defaultEditorWidth;
-    static constexpr int designHeight = FrancEqAudioProcessor::defaultEditorHeight;
+    static constexpr int designWidth = FrancEqAudioProcessor::designEditorWidth;
+    static constexpr int designHeight = FrancEqAudioProcessor::designEditorHeight;
+
+    // window size: default / restore / remember, 30 px grip, SIZE button (FrancWindowSize.h)
+    franc::window::WindowSizeController windowSize { *this, processor.windowSize };
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (FrancEqAudioProcessorEditor)
 };

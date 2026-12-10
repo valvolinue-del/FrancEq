@@ -983,15 +983,13 @@ void FrancEqAudioProcessor::copyAnalyser (float* pre, float* post, int numSample
 
 void FrancEqAudioProcessor::setEditorSize (int width, int height)
 {
-    editorWidth.store (juce::jlimit (minEditorWidth, maxEditorWidth, width));
-    editorHeight.store (juce::jlimit (minEditorHeight, maxEditorHeight, height));
+    windowSize.setProjectSize ({ juce::jlimit (minEditorWidth, maxEditorWidth, width), juce::jlimit (minEditorHeight, maxEditorHeight, height) });
 }
 
 void FrancEqAudioProcessor::getStateInformation (juce::MemoryBlock& destData)
 {
     auto state = apvts.copyState();
-    state.setProperty ("editorWidth", editorWidth.load(), nullptr);
-    state.setProperty ("editorHeight", editorHeight.load(), nullptr);
+    windowSize.writeTo (state);
 
     if (const auto xml = state.createXml())
         copyXmlToBinary (*xml, destData);
@@ -1004,28 +1002,8 @@ void FrancEqAudioProcessor::setStateInformation (const void* data, int sizeInByt
         if (xml->hasTagName (apvts.state.getType()))
         {
             auto state = juce::ValueTree::fromXml (*xml);
-            setEditorSize ((int) state.getProperty ("editorWidth", editorWidth.load()),
-                           (int) state.getProperty ("editorHeight", editorHeight.load()));
+            windowSize.readFrom (state); // an open editor follows; the untouched 1120 x 700 default of older versions is ignored
             apvts.replaceState (state);
-
-            if (auto* editor = getActiveEditor())
-            {
-                const int width = getEditorWidth();
-                const int height = getEditorHeight();
-                auto apply = [safe = juce::Component::SafePointer<juce::AudioProcessorEditor> (editor), width, height]
-                {
-                    if (safe != nullptr)
-                        safe->setSize (width, height);
-                };
-
-                if (auto* manager = juce::MessageManager::getInstanceWithoutCreating())
-                {
-                    if (manager->isThisTheMessageThread())
-                        apply();
-                    else
-                        juce::MessageManager::callAsync (std::move (apply));
-                }
-            }
         }
     }
 }
